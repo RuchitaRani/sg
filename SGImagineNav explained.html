@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SGImagineNav explained</title><meta name="claude:search" content="An illustrated study page explaining SGImagineNav, a robot navigation paper that imagines unseen rooms with a scene graph and a vision language model. It has floor plan demos, result charts, a technical summary and practice questions. Yellow is seen, violet is imagined.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{--f:"Inter";--h:"Familjen Grotesk"}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#15181c,#eceef0);--mut:light-dark(#525a63,#a9b1ba);--line:light-dark(#d5d9de,#363c44);--pan:light-dark(#f4f5f6,#1c2025)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.58 var(--f),system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(34px,5vw,72px) max(5vw,16px,calc((100vw - 1200px)/2))}
+.tint{background:var(--pan)}
+.hero{background:var(--hero);color:var(--hi)}
+h1,h2,h3{font-family:var(--h),var(--f),sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:19ch}
+h2{font-size:clamp(27px,3.2vw,40px);max-width:32ch;margin-bottom:16px}
+h3{font-size:21px;margin:34px 0 10px}
+p{max-width:70ch;margin:0 0 14px}li{max-width:70ch;margin-bottom:6px}ul,ol{padding-left:1.3em;margin:0 0 14px}
+.lead{font-size:19px}
+.by{opacity:.85;font-size:15px}
+nav{position:static;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px,calc((100vw - 1200px)/2))}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:13px 10px}nav a:hover{text-decoration:underline}
+.two{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+.three{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.three>div,.cell{border-top:3px solid var(--ink);padding-top:12px}
+.three h3{margin-top:0}
+figure{margin:22px 0}figcaption{font-size:15px;color:var(--mut);max-width:80ch;margin-top:8px}
+svg{display:block;width:100%;height:auto}svg text{font-family:var(--f),sans-serif}
+.scroll{overflow-x:auto}.wide svg{min-width:660px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45;margin:14px 0}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:600}.num td:not(:first-child),.num th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.eq{font:italic 20px/1.6 "STIX Two Text",Cambria,Georgia,serif;background:var(--pan);padding:12px 18px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.tint .eq,.tint pre{background:var(--bg)}
+.eq b,.eq i.r{font-style:normal}.eq small{font:14px var(--f),sans-serif;color:var(--mut);display:block;white-space:normal}
+i.m{font-family:"STIX Two Text",Cambria,Georgia,serif}
+.bgk{background:var(--pan);padding:14px 18px;margin:16px 0;font-size:16px}.tint .bgk{background:var(--bg)}.bgk p:last-child{margin:0}.bgk,.warn{max-width:80ch}
+.bgk::before,.warn::before{content:"Background, not from the paper";display:block;font-size:14px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.warn{border:2px solid var(--a);padding:14px 18px;margin:16px 0}.warn::before{content:"Be careful here";color:var(--ink)}.warn p:last-child{margin:0}
+.src{font-size:14px;color:var(--mut)}
+button{font:600 15px var(--f),sans-serif;min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:4px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+label{display:block;font-size:15px;font-weight:600;margin:10px 0}input[type=range]{display:block;width:100%;height:36px;accent-color:var(--a);font-size:16px}
+output{font-variant-numeric:tabular-nums}
+.big{display:flex;flex-wrap:wrap;gap:14px 44px;margin:18px 0}.big div{font-size:15px;max-width:25ch}.big b{display:block;font:700 40px/1.05 var(--h),sans-serif}
+pre{font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--pan);padding:16px;overflow-x:auto;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:4px 12px;align-items:center;font-size:15px;margin:7px 0}
+.bar div{display:flex;align-items:center;gap:8px}.bar i{display:block;height:20px;background:var(--mut);flex:none}.bar.hl i{background:var(--a)}.bar.hl{font-weight:700}
+.qa>div{padding:16px 0;border-bottom:1px solid var(--line)}.qa h3{margin:0 0 6px;font-size:18px;line-height:1.3;max-width:62ch}.qa p{margin:0 0 8px}
+.hide .qa p,.qa .hidden p{display:none}.qa .open p{display:block!important}.hide .qa h3{cursor:pointer}
+.sum h3{margin-top:26px}
+.read{min-height:5em}
+footer{font-size:15px;color:var(--mut)}
+@media(max-width:600px){body{font-size:16px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;font-weight:400;color:var(--mut);font-size:14px}.stack td:empty{display:none}.eq{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root{--hero:#ffd23f;--hi:#17140a;--a:#7a45e6;--im:light-dark(#6a35d9,#b794ff);--imp:light-dark(#ece3ff,#33254f);--ob:light-dark(#8a6400,#ffd23f);--obp:light-dark(#fff1bd,#4a3b0c)}
+.hero .two{align-items:center}
+#plan text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;stroke-linejoin:round}
+</style></head><body>
+
+<header class="band hero"><div class="two"><div>
+<h1>Imagine the unseen rooms, then decide where to walk</h1>
+<p class="lead" style="margin-top:18px">SGImagineNav searches an unknown building for an object. It keeps a scene graph of what it has seen, asks a vision-language model what the unseen parts probably contain, and heads for the most promising edge of the map.</p>
+<p class="by">Imaginative World Modeling with Scene Graphs via VLM for Object Navigation. Hu, Wu, Xu, Xi, Liu, Liu, Vasudevan, Ghaffari. University of Michigan. IEEE RA-L, accepted 21 August 2026, arXiv 2508.06990.</p></div>
+<svg id="hero" role="img" aria-label="Floor plan. Seen rooms are solid. An imagined upstairs bedroom is dashed violet, and the robot heads for the stairs"></svg></div></header>
+<nav aria-label="Sections"><a href="#idea">Idea</a><a href="#principles">First principles</a><a href="#graph">Scene graph</a><a href="#imagine">Imagination</a><a href="#gain">Choosing</a><a href="#arch">Architecture</a><a href="#use">Usage</a><a href="#results">Results</a><a href="#care">Weak points</a><a href="#summary">Summary</a><a href="#questions">Questions</a></nav>
+
+<section class="band" id="idea"><h2>The task, and the one new idea</h2>
+<p class="lead">Object-goal navigation: you are dropped in an unknown building and told “find a bed”. You have a camera, your pose and 500 steps.</p>
+<div class="three"><div><h3>Input</h3><p>At each step t: a colour image, a depth image, the robot’s pose, and the target word q.</p></div><div><h3>World model</h3><p>An observed scene graph g<sub>t</sub> built from everything seen, and a completed graph ĝ<sub>t</sub> that adds imagined regions.</p></div><div><h3>Output</h3><p>A place to go next, turned by a planner into one discrete move. The episode ends at the target or after 500 steps.</p></div></div>
+<p>Earlier zero-shot methods build the map from past observations only. Earlier methods that did imagine worked with images or pixel maps, and needed task-specific training. This paper imagines in <b>symbols</b>, meaning rooms and objects as text, and uses a pre-trained model as is.</p></section>
+
+<section class="band tint" id="principles"><h2>How is this world model trained? It is not</h2>
+<div class="two"><div><h3>What a world model must do</h3><p>Any world model answers: given what I know, what is the rest of the world like, or what comes next? Usually you learn that function from data for your task.</p>
+<div class="eq">g<sub>t</sub> = φ( g<sub>t−1</sub> , o<sub>t</sub> )<small>Modelling: merge the new observation into the graph. A pipeline of pre-trained detectors and geometry.</small></div>
+<div class="eq">ĝ<sub>t</sub> = ψ( g<sub>t</sub> , I<sub>t</sub> )<small>Imagination: complete the graph. ψ is a pre-trained VLM given a bird’s-eye image I<sub>t</sub> and a prompt.</small></div>
+<p>Neither function has weights fitted by the authors. This is <b>zero-shot</b>: the knowledge that bedrooms sit near bathrooms is already inside the VLM.</p></div>
+<div><h3>So where did the knowledge come from?</h3><div class="bgk"><p><b>Language and vision-language models</b> learn by predicting the next token over huge collections of text and images. Floor plans, estate listings and stories make “upstairs → bedroom” a likely continuation.</p><p><b>CLIP</b> learns by pulling matching image and caption embeddings together and pushing others apart. A cosine similarity then tells you how well “kitchen” describes a photo.</p><p><b>Grounded-SAM</b> combines a text-prompted detector with a segmenter, so any noun can be found and masked.</p></div>
+<p><b>What it does not predict.</b> There is no action in ψ. It does not say “if I turn left, I will see X”. It fills in <i>space</i> that is hidden now, not <i>time</i>. The paper lists the lack of sequential planning as its limitation.</p></div></div>
+<table class="stack"><thead><tr><th>Piece</th><th>Weights</th><th>Trained by the authors?</th><th>Job here</th></tr></thead><tbody>
+<tr><td>Grounded-SAM</td><td>Pre-trained</td><td>No</td><td>Find and mask objects, stairs included</td></tr><tr><td>CLIP</td><td>Pre-trained</td><td>No</td><td>Name regions; an alternative relevance score</td></tr><tr><td>VLM / LLM</td><td>Pre-trained (GPT-4o, GPT-4o-mini, Qwen2.5-7B)</td><td>No</td><td>Imagine regions, score relevance, verify the goal</td></tr><tr><td>Mapping, raycasting, FMM</td><td>None</td><td>Not applicable</td><td>Geometry and planning</td></tr></tbody></table></section>
+
+<section class="band" id="graph"><h2>How the scene graph is formed, bottom up</h2>
+<p class="lead">The graph g = {V, E} is a tree with three levels. Objects connect to regions, and regions connect to floors. Each node holds a location, a category and a visual feature vector.</p>
+<div class="scroll wide"><svg id="build" role="img" aria-label="Pipeline from image and depth to object nodes, region nodes and floor nodes"></svg></div>
+<div class="three"><div><h3>Objects</h3><p>Detect and segment in 2D. Use depth to lift the mask into a 3D point cloud. If it matches an existing node, merge, otherwise create one.</p></div><div><h3>Regions</h3><p>Group nearby objects that no wall separates. Pick the three best views of the group and let CLIP choose from 16 room names.</p></div><div><h3>Floors</h3><p>Add a floor node when the robot has taken stairs to a new level.</p></div></div>
+<h3>Try it: when do objects become a room?</h3>
+<div class="two"><figure><svg id="plan" role="img" aria-label="Floor plan with objects linked into groups"></svg></figure><div>
+<p>For each object, take its k = 5 nearest neighbours. Keep a link only if it is shorter than d<sub>max</sub> and does not run through a wall. Groups with at least 3 objects become regions.</p>
+<label for="dm">d<sub>max</sub>: <output id="dmo"></output><input id="dm" type="range" min="1" max="5" step="0.1" value="2.5"></label>
+<div class="btns"><button type="button" id="wl" aria-pressed="true">Check walls</button><button type="button" id="co" aria-pressed="true">Widen path to catch doorways</button></div>
+<p id="gsay" aria-live="polite"></p>
+<p class="src">Rule and values from Appendix A.2: k = 5, d<sub>max</sub> = 2.5 m, w<sub>max</sub> = 15 wall pixels, n<sub>min</sub> = 3. The floor plan is mine, and I count wall crossings as line intersections instead of pixels.</p></div></div>
+<p><b>Why the widened path matters:</b> the straight line from a fridge to a dresser can slip through an open doorway without touching a wall. Checking a narrow corridor around the line catches the door frame and cuts the link.</p>
+<h3>What one region looks like as text</h3>
+<div class="two"><pre>"id": 4,
+"caption": {"bathroom": 0.181,
+            "laundry room": 0.154},
+"center": [308.9, 221.1],
+"corr_score": [0.2, 0.2],
+"objects": [
+  {"id": 11,  "caption": "sink",
+   "confidence": 0.368, "corr_score": 0.436},
+  {"id": 68,  "caption": "cabinet",
+   "confidence": 0.372, "corr_score": 0.539},
+  {"id": 132, "caption": "towel",
+   "confidence": 0.398, "corr_score": 0.392},
+  {"id": 158, "caption": "bathtub",
+   "confidence": 0.321, "corr_score": 0.466}]</pre><div><p>This is the paper’s own example, with numbers rounded. Three things to notice:</p><ul><li><b>Labels stay soft.</b> The region keeps its top captions with scores instead of one hard label.</li><li><b>Two different scores.</b> <i>confidence</i> is how sure the detector is. <i>corr_score</i> is how related the thing is to the target.</li><li><b>Nesting is the edge.</b> An object listed inside a region is the object to region edge. There are no “next to” or “on” edges, which keeps the graph small.</li></ul></div></div></section>
+
+<section class="band tint" id="imagine"><h2>How imagination completes the graph</h2>
+<div class="btns" id="imb"></div>
+<div class="two"><figure><svg id="ims" role="img" aria-label="Bird's-eye view showing known rooms and unknown regions being filled in"></svg></figure><div id="imt" aria-live="polite"></div></div>
+<h3>Two clocks</h3><div class="scroll wide"><svg id="clk" role="img" aria-label="Graph generation runs at every step while prediction runs every twenty steps or on a region change"></svg></div>
+<p>Generation runs with every observation. Prediction is slow, about 6 seconds per call, so it runs every 20 steps, or sooner if a region changes label or a new region appears.</p>
+<h3>Three guards against hallucination</h3>
+<div class="three"><div><h3>Ask for little</h3><p>Predict only the unknown region around each frontier, with coarse room types and key objects.</p></div><div><h3>Keep it separate</h3><p>Imagined nodes never enter the observed graph or the map. When a region is seen, its guess is deleted.</p></div><div><h3>Use it only when strong</h3><p>A guess steers the robot only if its relevance beats a threshold. Otherwise geometry decides.</p></div></div></section>
+
+<section class="band" id="gain"><h2>How the world model picks the next place to go</h2>
+<p class="lead">A frontier is a boundary between known free space and the unknown. Every frontier gets two scores.</p>
+<div class="two"><div><h3>Exploitation: does it smell of the target?</h3><div class="eq">S<sup>s,k</sup> = max<sub>i ∈ N̂ₖ</sub> u<sub>s</sub>( v<sub>i</sub> , q )<small>Take the nodes near frontier k, seen and imagined, with their region nodes. Score each for relevance to the target. Keep the best.</small></div><p>Why max and not average? One strongly related clue, such as a nightstand when looking for a bed, should be enough. An average would dilute it with irrelevant objects.</p></div>
+<div><h3>Exploration: how much new space will I see?</h3><div class="eq">S<sup>g</sup> = <b>(</b> 1 / nπr² <b>)</b> ∑<sub>i</sub> γ<sup>i−1</sup> |A<sub>i</sub>|<small>Walk n waypoints to the frontier. A<sub>i</sub> is unknown area first visible from waypoint i, so nothing is counted twice. γ discounts later ones. The result lies between 0 and 1.</small></div></div></div>
+<h3>Try it: raycasting the exploration gain</h3>
+<div class="two"><figure><svg id="ray" role="img" aria-label="Grid map with waypoints, rays and newly visible unknown cells"></svg></figure><div><div class="btns" id="fr"></div><label for="nw">Waypoints n: <output id="nwo"></output><input id="nw" type="range" min="2" max="11" value="4"></label><label for="gm">Discount γ: <output id="gmo"></output><input id="gm" type="range" min="0.5" max="1" step="0.05" value="0.9"></label><p id="rsay" class="read" aria-live="polite"></p><p class="src">20 rays per waypoint, at most 11 waypoints (Appendix B.1). The map, ray length and γ are my values, since the paper gives none for r and γ. I use a straight path in place of the FMM path.</p></div></div>
+<h3>Try it: the switch between the two</h3>
+<div class="eq">go to  argmax<sub>k</sub> S<sup>s,k</sup>  if  max S<sup>s</sup> &gt; λ ,  otherwise  argmax<sub>k</sub> S<sup>g,k</sup></div>
+<div class="two"><div><label for="lam">Threshold λ: <output id="lamo"></output><input id="lam" type="range" min="0.05" max="0.6" step="0.01" value="0.3"></label><p id="lsay" class="read" aria-live="polite"></p><p class="src">The four semantic scores are from the paper’s Figure 7, target “bed”. The exploration scores are my own, to complete the example. Default λ = 0.3.</p></div><div><div id="sembars"></div></div></div></section>
+
+<section class="band tint" id="arch"><h2>Architecture and data flow for one step</h2>
+<div class="scroll wide"><svg id="flow" role="img" aria-label="Full loop from observation through world model, goal verifier, gain estimator and planner back to the environment"></svg></div>
+<table class="stack"><thead><tr><th>Module</th><th>Input</th><th>Function</th><th>Output</th></tr></thead><tbody>
+<tr><td>Mapping</td><td>Depth, pose</td><td>Project points to a bird’s-eye grid: free, occupied, unknown</td><td>Occupancy map, frontiers, unknown regions</td></tr>
+<tr><td>Scene graph generator φ</td><td>Image, depth, pose, g<sub>t−1</sub></td><td>Detect, lift, associate, group, caption</td><td>Observed graph g<sub>t</sub></td></tr>
+<tr><td>Scene graph predictor ψ</td><td>g<sub>t</sub> as text, bird’s-eye image I<sub>t</sub></td><td>VLM guesses rooms and objects in unknown regions</td><td>Completed graph ĝ<sub>t</sub></td></tr>
+<tr><td>Goal verifier</td><td>Candidate object, contextual image, target q</td><td>VLM asks: is this truly the target, given what is around it?</td><td>Accept or reject</td></tr>
+<tr><td>Gain estimator</td><td>ĝ<sub>t</sub>, frontiers, map</td><td>Two scores per frontier, then the switch</td><td>One frontier</td></tr>
+<tr><td>3D planner</td><td>Goal or frontier, 2.5D map</td><td>Fast Marching Method over free cells and stairs</td><td>One discrete action</td></tr></tbody></table>
+<h3>Climbing stairs with a flat planner</h3>
+<div class="two"><div><p>A normal 2D map marks stairs as obstacles. Here each cell also stores height. If the height change between cells is small enough, the cell is walkable, so stairs become a path. The threshold is 0.3, chosen from the simulator’s 0.2 m climb limit plus room for grid noise.</p><p>Then a three-stage routine runs: go to the stair entrance, climb by chasing the highest reachable point in a 2 × 2 m window, and declare a new floor once over 800 map points lie within 0.1 m of base height.</p></div><figure><svg id="stairs" role="img" aria-label="Side view of stairs with height steps under the threshold"></svg><figcaption>Each step passes the height test, while the wall does not.</figcaption></figure></div>
+<div class="bgk"><p><b>Fast Marching Method.</b> Imagine a wave spreading from the goal at speed F(x), zero in obstacles. Its arrival time T solves |∇T| F = 1. FMM computes T outward, always fixing the cell with the smallest time next, like Dijkstra but with a continuous distance. The robot walks down the gradient of T.</p></div></section>
+
+<section class="band" id="use"><h2>What the world model does for the robot</h2>
+<div class="three"><div><h3>Remembers</h3><p>One graph holds the whole search, across rooms and floors, in a form small enough to paste into a prompt.</p></div><div><h3>Foresees</h3><p>It proposes contents for rooms never entered, so the robot can choose the stairs before seeing a bedroom.</p></div><div><h3>Scores</h3><p>It turns “where might a bed be?” into a number for each frontier.</p></div><div><h3>Verifies</h3><p>Nearby objects and the room type help reject look-alikes.</p></div><div><h3>Explains</h3><p>You can read why it moved: “I imagine there is a bedroom upstairs.”</p></div><div><h3>Does not control</h3><p>Low-level motion comes from the map and the planner, never from the imagined graph.</p></div></div>
+<h3>A real run from the paper (Figure 7), target “bed”</h3>
+<div class="scroll wide"><svg id="run" role="img" aria-label="Timeline: explore first floor, imagine a bedroom upstairs, climb the stairs, find the bed"></svg></div></section>
+
+<section class="band tint" id="results"><h2>Results: more targets found, with similar path efficiency</h2>
+<div class="big"><div><b>65.4%</b>success on HM3D (2,000 episodes, 20 scenes)</div><div><b>66.8%</b>success on HSSD (1,248 episodes)</div><div><b>+6.75</b>points from exploitation on the imagined graph, over the nearest-frontier baseline</div><div><b>72.25%</b>with a perfect scene graph, on the 400-episode subset</div></div>
+<div class="two"><div><h3>Success rate on HM3D, %</h3><div id="b1"></div></div><div><h3>SPL on HM3D, %</h3><div id="b2"></div><p>SPL rewards short paths: shortest length divided by the length walked, and zero on failure. SGImagineNav is <b>not</b> the best here. SGM, VLFM and ProcTHOR score slightly higher.</p></div></div>
+<h3>What each part adds (Table II, 400 episodes)</h3><div class="two"><div id="b3"></div><p>Row by row: geometry only; exploit the observed graph; add imagination; add the exploration gain; add goal verification. Imagination gives the largest single step, 5.25 points. The last row replaces the graph with ground truth, so about 5 points are still to be won by better perception and prediction.</p></div>
+<div class="two"><div><h3>Which graph levels to score (Table IIIb)</h3><div id="b4"></div><p>Adding object nodes to region and floor <b>lowers</b> success from 65.25 to 61.00. The authors say object detections are noisy and redundant, while regions average that out.</p></div><div><h3>Threshold λ (Table IX)</h3><svg id="th" role="img" aria-label="Success rate and SPL against threshold, peaking at 0.3"></svg></div></div>
+<div class="two"><div><h3>Is the imagined graph right? (Table IIIa)</h3><table class="num"><thead><tr><th>Predictor</th><th>R@1</th><th>P@1</th><th>R@3</th><th>P@3</th></tr></thead><tbody><tr><td>None</td><td>17.96</td><td>26.94</td><td>33.46</td><td>47.87</td></tr><tr><td>GPT-4o-mini</td><td>23.41</td><td>26.26</td><td>39.27</td><td>44.36</td></tr><tr><td>GPT-4o</td><td>24.09</td><td>25.78</td><td>42.05</td><td>45.32</td></tr></tbody></table><p>Recall rises, precision falls slightly. That is the expected trade: guessing adds true nodes and some false ones. Even so, most true nodes are still missing.</p></div>
+<div><h3>Where a decision step spends its 0.834 s (Table VIII)</h3><div id="b5"></div></div></div>
+<div class="two"><div><h3>Why episodes fail (Figure 8)</h3><div id="b6"></div></div><div><h3>On hardware and at scale</h3><p>A GO1 legged robot with a D435 depth camera, a T265 tracking camera and a small onboard PC found a fridge across rooms indoors and a bottle across levels outdoors. This is a demonstration, with no success rate reported.</p><p>In large Isaac Sim scenes it reached 8.91% success against 4.95% for UniNaVid, a vision-language-action model. It is ahead, but both are very low.</p><p>An episode takes 605.9 ± 378.8 s on average, with about 17 VLM and 18 LLM calls.</p></div></div></section>
+
+<section class="band" id="care"><h2>Points a careful listener may raise</h2>
+<div class="two"><ul><li><b>“Consistently outperforms” holds for success, not SPL.</b> On HM3D it scores 30.0. SGM has 30.8, VLFM 30.3 and ProcTHOR 31.8.</li><li><b>The success rule differs from the baselines.</b> This paper requires stopping within 0.1 m, while quoted baselines use 1.0 m. That makes the comparison conservative for this method, but not identical.</li><li><b>Baselines are quoted, not re-run.</b></li><li><b>The robustness sentence does not match its table.</b> The text says success and SPL vary by under 2% for thresholds 0.2 to 0.4. Table IX shows 63.50, 65.25, 62.50 and 28.75, 31.41, 30.34, so ranges of 2.75 and 2.66 points.</li></ul>
+<ul><li><b>Different language models appear.</b> The prediction ablation uses GPT-4o and GPT-4o-mini. The runtime table uses Qwen2.5-7B. The model behind the headline result is not stated plainly.</li><li><b>65.4 and 67.00 are both “full system” numbers.</b> The first is all 2,000 episodes, the second the 400-episode subset. Never mix them.</li><li><b>Better graphs do not always mean better navigation.</b> GPT-4o improves top-3 recall by 2.8 points over the mini model, yet success is the same, 65.25%.</li><li><b>Leakage is possible.</b> A VLM may have seen similar homes in training. The paper does not test this. This one is my point.</li></ul></div></section>
+
+<section class="band tint sum" id="summary"><h2>Technical summary</h2><div class="two"><div>
+<h3>Problem</h3><p>Zero-shot object-goal navigation in unseen, multi-floor buildings from RGB-D and pose. Prior symbolic methods use only past observations and usually one floor. Prior imaginative methods predict pixels or maps and need task-specific training.</p>
+<h3>State</h3><p>A hierarchical 3D scene graph g<sub>t</sub> = {V<sub>t</sub>, E<sub>t</sub>}, a tree of objects, regions and floors, with a position, category and visual feature on each node. Alongside it, an occupancy map gives free, occupied and unknown cells.</p>
+<h3>Generation φ</h3><p>Grounded-SAM masks are lifted with depth and associated with existing nodes. Regions come from k-nearest-neighbour linking (k = 5), pruned by distance (2.5 m) and wall pixels (15) along a narrow corridor, with at least 3 objects. Walls come from thresholding the gradient map at 1.2 m. CLIP labels each region from its top 3 views against 16 names.</p>
+<h3>Imagination ψ</h3><p>Unknown regions near known boundaries are marked on a bird’s-eye image with the observed graph. The VLM gets that image, nearby regions and co-occurrence hints. It returns, for each region, two captions with confidences that sum to 1, and three likely objects with a relevance score. The result is parsed into graph form.</p></div><div>
+<h3>Decision</h3><p>If a detected object passes the context-aware verifier, go to it. If not, score each frontier. Exploitation is the maximum relevance over a local subgraph. Exploration is discounted, non-overlapping visible unknown area along the path. A threshold λ = 0.3 on the best semantic score decides which argmax to follow.</p>
+<h3>Planning</h3><p>FMM on a 2.5D map in which low height gradient means traversable, plus a three-stage stair routine.</p>
+<h3>Training</h3><p>None. All learned parts are pre-trained and frozen. The only tuned quantities are thresholds and counts.</p>
+<h3>Evidence</h3><p>65.4 / 30.0 (SR / SPL) on HM3D and 66.8 / 30.2 on HSSD. Ablation from 55.75 to 67.00 on 400 episodes. Ground-truth graph: 72.25. Relevance by LLM (63.00) beats CLIP text (61.50), CLIP visual (61.25) and distance (55.75). Three repeated predictions give near-identical recall and precision.</p>
+<h3>Limits</h3><p>Greedy choice of one frontier at a time, with no multi-step rollout. Failures are dominated by dataset annotation problems (32.1%) and stair climbing (28.6%). The authors estimate that dataset flaws cap HM3D success near 88.84%.</p></div></div></section>
+
+<section class="band" id="questions"><h2>Questions you may be asked</h2><div class="btns"><button type="button" id="quiz" aria-pressed="false">Hide answers to practise</button></div><div class="qa" id="qa">
+<div><h3>Is this really a world model if nothing is trained and no action goes in?</h3><p>It is one in the broad sense: an internal state of the environment plus a way to predict what is not observed. It is not an action-conditioned dynamics model like Dreamer. ψ predicts hidden space, not the outcome of an action. The authors use “symbolic world model” for it and name sequential planning as future work.</p></div>
+<div><h3>Why imagine in a scene graph rather than in images?</h3><p>The robot needs to know that a bedroom is probably upstairs, not what its wallpaper looks like. Symbols are cheap, stay consistent across views, and go straight into a language model. Generated images are heavy, and each view can contradict the last. A pixel map lacks semantic reasoning.</p></div>
+<div><h3>What stops an imagined bedroom from corrupting the map?</h3><p>It is never merged. It lives in ĝ, is used only for scoring frontiers, and is deleted when the area is observed. A wrong guess can still cost steps by sending the robot the wrong way, but it cannot leave a lasting error in the graph.</p></div>
+<div><h3>Why a hard switch instead of a weighted sum of both gains?</h3><p>The two scores measure different things: relevance and visible area. A sum needs a weight that makes them comparable, and a large empty space could drown a strong clue. In the paper’s Figure 4, exploitation at 0.343 wins over exploration at 0.495 because 0.343 passes the threshold. The paper does not test a weighted sum, so this is reasoning, not evidence.</p></div>
+<div><h3>What happens as λ goes to 0 or 1?</h3><p>Near 0 the robot almost always follows semantic clues, even weak ones. Near 1 it almost never does, so it becomes a coverage explorer. Success is 61.25% at 0.1, 65.25% at 0.3 and 62.00% at 1.0.</p></div>
+<div><h3>Why subtract areas already seen in the exploration gain?</h3><p>Consecutive waypoints see mostly the same cells. Summing raw areas would count them many times and favour long paths. With Aᵢ = (Pᵢ ∩ U) minus all earlier A, each unknown cell counts once, at the first waypoint that sees it.</p></div>
+<div><h3>Why does dividing by nπr² keep the gain under 1?</h3><p>Each waypoint can reveal at most a disc of area πr², and γ<sup>i−1</sup> ≤ 1. So the sum is at most nπr². It also means a longer path, with larger n, needs more new area to earn the same score.</p></div>
+<div><h3>How can removing object nodes improve results?</h3><p>The score is a maximum. With many noisy objects, one false detection related to the target is enough to raise a frontier’s score. A region pools several objects and views, so one mistake matters less. Region plus floor gives 65.25%, and all three give 61.00%.</p></div>
+<div><h3>Then does the final system use object nodes for scoring?</h3><p>The region plus floor row (65.25 / 31.41) equals row d of the module ablation exactly. That suggests the final system scores regions and floors, but the paper does not say so directly. Object nodes are still needed to form regions and to detect the goal.</p></div>
+<div><h3>Why is the floor level so important?</h3><p>Without it the robot cannot represent “the target is not on this floor”. Object plus floor gives 60.75% against 57.75% for object only. Many earlier methods search a single floor and must miss targets elsewhere.</p></div>
+<div><h3>Why does an LLM beat CLIP for relevance?</h3><p>CLIP measures whether an image or word matches a text. “Nightstand” and “bed” are different things, so similarity is a poor proxy. The question is co-occurrence: if I see a nightstand, is a bed near? A language model has that knowledge. The gap is modest: 63.00 against 61.50.</p></div>
+<div><h3>If prediction adds false nodes, why does navigation improve?</h3><p>The robot needs one good hint, not a perfect map. Recall@1 goes from 17.96 to 24.09, while precision@1 only drops from 26.94 to 25.78. The threshold also ignores weak guesses.</p></div>
+<div><h3>How do they know the VLM’s answers are stable?</h3><p>They ran the same input three times. Recall@1 was 22.2, 21.8 and 21.9, and confidence scores had a standard deviation of 0.0513. This shows repeatability, not correctness.</p></div>
+<div><h3>Can it run in real time?</h3><p>The decision loop runs at about 1.2 Hz on a workstation GPU. Detection takes 39.8% of the time and raycasting 27.0%, on the CPU. VLM calls take about 6 s but run asynchronously, so they do not block each step.</p></div>
+<div><h3>How would you extend it?</h3><p>The authors suggest using imagination to predict changes and long-term reward, which would allow planning several moves ahead. Other options, from me: carry probabilities on imagined nodes and update them on arrival, or plan over sequences of frontiers.</p></div>
+</div></section>
+<footer class="band">Prepared from the full 15-page paper, appendix included. Section, table and figure numbers refer to it.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+for(const c of $$('.stack tbody td')){const h=c.closest('table').tHead?.rows[0].cells[c.cellIndex];c.dataset.l=h?h.textContent:''}
+/* drawing helpers: every diagram on this page is built from these */
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.z||14}" font-weight="${o.w||400}" text-anchor="${o.a||'middle'}" fill="${o.c||'currentColor'}"${o.i?' font-style="italic"':''}${o.o?` opacity="${o.o}"`:''}>${s}</text>`;
+const B=(x,y,w,h,t,sub=[],o={})=>{const n=sub.length,y0=y+h/2-(n*17)/2+5;return `<g opacity="${o.op??1}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r??4}" fill="${o.f||'var(--bg)'}" stroke="${o.s||'currentColor'}" stroke-width="${o.sw||1.5}"${o.d?' stroke-dasharray="6 5"':''}/>${T(x+w/2,y0,t,{w:700,z:o.z||15,c:o.c})}${sub.map((l,i)=>T(x+w/2,y0+18+i*17,l,{z:13,c:o.c})).join('')}</g>`};
+const L=(p,o={})=>{const m=o.at||[(p[0][0]+p.at(-1)[0])/2,(p[0][1]+p.at(-1)[1])/2-7],[x2,y2]=p.at(-1),[x1,y1]=p.at(-2),d=Math.hypot(x2-x1,y2-y1)||1,u=(x2-x1)/d,v=(y2-y1)/d,k=8+(o.sw||1.6),c=o.s||'currentColor',q=[...p.slice(0,-1),o.n?[x2,y2]:[x2-u*k*.8,y2-v*k*.8]].map(a=>a.join()).join(' ');return `<g opacity="${o.op??1}"><polyline points="${q}" fill="none" stroke="${c}" stroke-width="${o.sw||1.6}"${o.d?' stroke-dasharray="6 5"':''}/>${o.n?'':`<polygon points="${x2},${y2} ${x2-u*k-v*k*.48},${y2-v*k+u*k*.48} ${x2-u*k+v*k*.48},${y2-v*k-u*k*.48}" fill="${c}"/>`}</g>${o.t?T(m[0],m[1],o.t,{z:13,a:o.a,c:o.c}):''}`};
+const S=(el,w,h,s)=>{const e=$(el);e.setAttribute('viewBox',`0 0 ${w} ${h}`);e.innerHTML=s};
+const pick=(box,names,fn,start=0)=>{const b=$(box);b.innerHTML=names.map((n,i)=>`<button type="button" id="${box.slice(1)}-${i}">${n}</button>`).join('');const go=i=>{[...b.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));fn(i)};[...b.children].forEach((c,i)=>c.onclick=()=>go(i));go(start)};
+const bars=(el,rows,max,u='')=>$(el).innerHTML=rows.map(r=>`<div class="bar${r[2]?' hl':''}"><span>${r[0]}</span><div><i style="width:${r[1]/max*74}%"></i>${r[3]||r[1]+u}</div></div>`).join('');
+$('#quiz')?.addEventListener('click',e=>{const s=$('#qa'),h=s.classList.toggle('hide');e.target.setAttribute('aria-pressed',h);e.target.textContent=h?'Show all answers':'Hide answers to practise';$$('.qa .open').forEach(x=>x.classList.remove('open'))});
+$$('.qa h3').forEach(h=>h.onclick=()=>h.parentNode.classList.toggle('open'));
+
+const O='var(--ob)',I='var(--im)',OP='var(--obp)',IP='var(--imp)';
+const N=(x,y,t,o={})=>`<circle cx="${x}" cy="${y}" r="${o.r||26}" fill="${o.im?IP:OP}" stroke="${o.im?I:O}" stroke-width="2"${o.im?' stroke-dasharray="5 4"':''}/>${T(x,y+5,t,{z:o.z||13,w:600})}`;
+const ln=(a,b,c,d,s='currentColor',k='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="1.8" ${k}/>`;
+/* hero */
+{const k='#17140a',v='#6a35d9',r=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${k}" stroke-width="5"/>${T(x+w/2,y+h/2+5,t,{c:k,w:700,z:17})}`,u=(x,y,w,h,t,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${v}" fill-opacity=".14" stroke="${v}" stroke-width="3" stroke-dasharray="9 7"/>${T(x+w/2,y+h/2,t,{c:v,w:700,z:17})}${T(x+w/2,y+h/2+20,s,{c:v,z:14})}`;
+S('#hero',560,470,T(10,24,'Upstairs, imagined',{a:'start',c:v,w:700,z:16})+u(180,36,180,120,'bedroom?','bed, cabinet, lamp')+u(364,36,150,120,'restroom?','')+T(10,212,'Downstairs, seen',{a:'start',c:k,w:700,z:16})+r(10,226,170,115,'kitchen')+r(10,341,170,115,'dining room')+r(260,226,254,230,'')+T(440,440,'living room',{c:k,w:700,z:17})+
+`<rect x="180" y="226" width="80" height="230" fill="#fff" stroke="${k}" stroke-width="5"/>`+[0,1,2,3,4,5].map(i=>ln(180,240+i*17,260,240+i*17,k)).join('')+T(220,440,'stairs',{c:k,w:700,z:15})+L([[220,300],[220,170]],{s:v,sw:4})+T(236,190,'0.334, go up',{c:v,a:'start',w:700,z:15})+
+`<path d="M420 390C360 380 330 350 262 345" fill="none" stroke="${k}" stroke-width="3" stroke-dasharray="4 5"/><rect x="408" y="374" width="34" height="24" rx="6" fill="${k}"/><circle cx="416" cy="402" r="4" fill="${k}"/><circle cx="434" cy="402" r="4" fill="${k}"/><circle cx="412" cy="384" r="4" fill="#ffd23f"/>`+`<rect x="290" y="250" width="110" height="38" rx="6" fill="#e9e2cd"/>`+T(345,274,'sofa',{c:k,z:14})+`<rect x="430" y="250" width="64" height="38" fill="#e9e2cd"/>`+T(462,274,'tv',{c:k,z:14}))}
+/* build */
+S('#build',1040,250,B(4,30,120,56,'RGB image',[],{s:O})+B(4,160,120,56,'Depth, pose',[],{s:O})+B(160,30,140,56,'Detect, mask',['Grounded-SAM'])+B(160,160,140,56,'Lift to 3D',['point cloud'])+L([[124,58],[158,58]])+L([[124,188],[158,188]])+L([[230,86],[230,158]],{t:'2D masks',at:[238,126],a:'start'})+B(340,95,140,56,'Associate',['match or new'])+L([[300,188],[410,188],[410,153]])+L([[480,123],[518,123]])+N(545,95,'bed')+N(545,155,'lamp')+T(545,205,'objects',{w:700})+L([[573,123],[608,123]])+B(610,95,130,56,'Group, caption',['kNN, walls, CLIP'],{z:14})+L([[740,123],[772,123]])+N(810,123,'bedroom',{r:34})+T(810,205,'region',{w:700})+L([[846,123],[878,123]],{})+B(880,95,60,56,'Stairs',[],{z:14})+L([[940,123],[966,123]])+N(1002,123,'floor 2',{r:32})+T(1002,205,'floor',{w:700}));
+/* grouping */
+{const o=[['bed',1.5,2],['nightstand',3,1.2],['lamp',3.3,2.2],['wardrobe',1.3,4.2],['dresser',4,3.45],['fridge',6,3.45],['sink',7.6,1],['stove',8.9,1],['cabinet',6.3,1.2],['table',8.1,3],['chair',9.3,3.7],['toilet',6,6.6],['sink',7.4,7],['bathtub',8.9,6.5],['plant',11.5,7]],W=[[5,0,5,3],[5,3.9,5,8],[5,5.1,12,5.1]],on=[1,1];
+const X=(a,b,c,d,w)=>{const f=(p,q,r,s,t,u)=>(r-p)*(u-q)-(s-q)*(t-p);return f(a,b,c,d,w[0],w[1])*f(a,b,c,d,w[2],w[3])<0&&f(w[0],w[1],w[2],w[3],a,b)*f(w[0],w[1],w[2],w[3],c,d)<0};
+const go=()=>{const dm=+$('#dm').value;$('#dmo').textContent=dm.toFixed(1)+' m';const p=o.map((_,i)=>i),fd=i=>p[i]===i?i:fd(p[i]),E=[];o.forEach((a,i)=>{o.map((b,j)=>[Math.hypot(a[1]-b[1],a[2]-b[2]),j]).filter(q=>q[1]!==i).sort((x,y)=>x[0]-y[0]).slice(0,5).forEach(([d,j])=>{if(d>=dm)return;const b=o[j],nx=-(b[2]-a[2])/d*.6,ny=(b[1]-a[1])/d*.6;if(on[0]&&(on[1]?[-1,0,1]:[0]).some(s=>W.some(w=>X(a[1]+s*nx,a[2]+s*ny,b[1]+s*nx,b[2]+s*ny,w))))return;E.push([i,j]);p[fd(i)]=fd(j)})});
+const g={};o.forEach((_,i)=>(g[fd(i)]??=[]).push(i));const G=Object.values(g).filter(a=>a.length>2);const s=44,c=['#d9480f','#1769b5','#7a45e6','#2b8a3e'];const col=i=>{const k=G.findIndex(a=>a.includes(i));return k<0?'var(--mut)':c[k%4]};
+S('#plan',560,380,`<g transform="translate(14 10)"><rect width="${12*s}" height="${8*s}" fill="var(--pan)" stroke="currentColor" stroke-width="5"/>`+W.map(w=>`<line x1="${w[0]*s}" y1="${w[1]*s}" x2="${w[2]*s}" y2="${w[3]*s}" stroke="currentColor" stroke-width="6"/>`).join('')+E.map(([i,j])=>`<line x1="${o[i][1]*s}" y1="${o[i][2]*s}" x2="${o[j][1]*s}" y2="${o[j][2]*s}" stroke="${col(i)}" stroke-width="2.5" opacity=".7"/>`).join('')+o.map((a,i)=>`<circle cx="${a[1]*s}" cy="${a[2]*s}" r="8" fill="${col(i)}"/>`+T(a[1]*s,a[2]*s+23,a[0],{z:13})).join('')+'</g>');
+$('#gsay').innerHTML=`<b>${G.length} region${G.length===1?'':'s'} found.</b> `+(G.length===3?'Bedroom, kitchen and bathroom separate cleanly. The lone plant has too few neighbours to count.':G.length<3?'Objects from different rooms have merged, so one caption would now describe two rooms.':'The rooms have broken into pieces.')};
+$('#dm').oninput=go;['#wl','#co'].forEach((q,i)=>$(q).onclick=e=>{on[i]^=1;e.target.setAttribute('aria-pressed',!!on[i]);go()});go()}
+/* imagination */
+{const st=[['1. Find unknowns','<h3>Find unknown regions</h3><p>The occupancy map has cells never observed. Those next to the edge of known space are clustered. Each cluster has a centre.</p>'],['2. Draw the view','<h3>Project the graph onto a bird’s-eye image</h3><p>The observed nodes and the unknown centres are drawn on one image I<sub>t</sub>. VLMs are weak at space, so the picture shows them what is next to what.</p>'],['3. Ask','<h3>Prompt the VLM</h3><pre>You are given the bird eye view of the\nhouse, and the goal is to predict what the\nrobot might see when it explores the\nunknown regions (dark area) that can help\nfind {bed}. For each region, infer top 2\nmost likely captions with confidence\nscores (sum of two confidence scores\nshould be 1) and also the top 3 most\ntypical objects within the region.\nHINT: ... kitchen is usually near\nbathroom, living room, laundry room ...</pre><p class="src">Shortened from the paper’s appendix. Nearby observed regions are listed after it.</p>'],['4. Fill in','<h3>Parse the answer into the graph</h3><pre>{"caption": "bedroom", "predicted": true,\n "objects": [\n  {"caption": "bed",     "confidence": 0.85},\n  {"caption": "cabinet", "confidence": 0.75},\n  {"caption": "tv",      "confidence": 0.70}]}</pre><p>Shortened from the paper’s example. The <i>predicted</i> flag keeps imagined nodes apart from observed ones.</p>']];
+pick('#imb',st.map(s=>s[0]),k=>{$('#imt').innerHTML=st[k][1];const R=(x,y,w,h,t,im)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${im?(k===3?IP:'var(--mut)'):'var(--bg)'}" fill-opacity="${im&&k<3?.45:1}" stroke="${im&&k===3?I:'currentColor'}" stroke-width="3"${im?' stroke-dasharray="8 6"':''}/>`+(im?(k===3?T(x+w/2,y+26,t[0],{w:700,z:16,c:I})+T(x+w/2,y+46,t[1],{z:13}):T(x+w/2,y+h/2+5,k?'unknown '+t[2]:'never seen',{w:600})):(k?T(x+w/2,y+24,t,{w:700,z:16}):''));
+S('#ims',540,370,R(10,10,170,150,'bathroom')+R(180,10,190,150,'hallway')+R(370,10,160,150,['bedroom?','bed, cabinet, tv',1],1)+R(10,160,250,200,'kitchen')+R(260,160,270,200,['living room?','sofa, tv, table',2],1)+(k?N(60,85,'sink',{r:22})+N(125,110,'towel',{r:22})+N(275,100,'lamp',{r:22})+N(70,260,'stove',{r:22})+N(150,300,'fridge',{r:22})+N(215,240,'table',{r:22}):'')+(k===3?N(405,110,'bed',{im:1,r:21})+N(450,125,'cab.',{im:1,r:21})+N(497,110,'tv',{im:1,r:21})+N(320,290,'sofa',{im:1,r:21})+N(395,300,'tv',{im:1,r:21})+N(470,290,'table',{im:1,r:21}):''))},3)}
+S('#clk',1000,150,T(6,45,'φ, every step',{a:'start',w:700})+T(6,105,'ψ, now and then',{a:'start',w:700})+Array.from({length:61},(_,i)=>`<rect x="${150+i*13.6}" y="28" width="8" height="26" fill="${O}"/>`).join('')+[0,20,33,53].map((i,j)=>`<rect x="${150+i*13.6}" y="84" width="70" height="30" fill="${IP}" stroke="${I}" stroke-width="2"/>`+T(150+i*13.6,136,['start','20 steps later','new region seen','20 steps later'][j],{a:'start',z:13})).join(''));
+/* raycast */
+{let sel=1;const W=48,H=28,occ=(x,y)=>x<1||y<1||x>=W-1||y>=H-1||(x===20&&!(y>=4&&y<=8)&&!(y>=18&&y<=23))||(y===12&&x>=20)||(x===28&&y<12),unk=(x,y)=>x>20&&!occ(x,y)&&!(x>28&&y<12),R=14,c=11.5;
+const calc=(e,n,g)=>{const wp=Array.from({length:n},(_,i)=>[7+(e[0]-7)*i/(n-1),14+(e[1]-14)*i/(n-1)]),seen=new Map(),rays=[];let S=0;const A=[];wp.forEach((p,i)=>{const P=[];for(let k=0;k<20;k++){const a=k*Math.PI/10;let d=0;while(d<R){const x=p[0]+Math.cos(a)*d,y=p[1]+Math.sin(a)*d;if(occ(Math.floor(x),Math.floor(y)))break;d+=.2}P.push([p[0]+Math.cos(a)*d,p[1]+Math.sin(a)*d])}rays.push(P);let m=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!unk(x,y)||seen.has(x+','+y))continue;let q=false;const X=x+.5,Y=y+.5;for(let a=0,b=19;a<20;b=a++){const[xa,ya]=P[a],[xb,yb]=P[b];if((ya>Y)!==(yb>Y)&&X<(xb-xa)*(Y-ya)/(yb-ya)+xa)q=!q}if(q){seen.set(x+','+y,i);m++}}A.push(m);S+=g**i*m});return{wp,seen,rays,A,S:S/(n*Math.PI*R*R)}};
+const FR=[[21,6],[21,20.5]];const go=()=>{const n=+$('#nw').value,g=+$('#gm').value;$('#nwo').textContent=n;$('#gmo').textContent=g.toFixed(2);const r=FR.map(f=>calc(f,n,g)),q=r[sel];let s='';for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=q.seen.get(x+','+y);s+=occ(x,y)?`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="currentColor"/>`:x>20?`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="${k===undefined?'var(--mut)':I}" opacity="${k===undefined?.35:Math.max(.25,1-k/n)}"/>`:''}
+S('#ray',W*c,H*c+24,s+q.rays.map((P,i)=>i===n-1?P.map(p=>`<line x1="${q.wp[i][0]*c}" y1="${q.wp[i][1]*c}" x2="${p[0]*c}" y2="${p[1]*c}" stroke="${O}" stroke-width="1"/>`).join(''):'').join('')+`<polyline points="${q.wp.map(p=>p.map(v=>v*c).join()).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>`+q.wp.map(p=>`<circle cx="${p[0]*c}" cy="${p[1]*c}" r="5" fill="${O}" stroke="currentColor"/>`).join('')+T(7*c,14*c+24,'robot',{w:700})+T(10,H*c+18,'Grey: unknown. Violet: newly visible, darker means seen earlier.',{a:'start',z:13.5}));
+$('#rsay').innerHTML=`New cells first seen at each waypoint: <b>${q.A.join(', ')}</b>.<br>Exploration gain: small room <b>${r[0].S.toFixed(3)}</b>, large room <b>${r[1].S.toFixed(3)}</b>. ${r[1].S>r[0].S?'The large room wins.':'The small room wins.'}`};
+$('#nw').oninput=$('#gm').oninput=go;pick('#fr',['Frontier to small room','Frontier to large room'],i=>{sel=i;go()},1)}
+/* switch */
+{const F=[['Frontier 1',.240,.31],['Frontier 2',.079,.22],['Frontier 3',.153,.47],['Stairs',.334,.18]],go=()=>{const l=+$('#lam').value;$('#lamo').textContent=l.toFixed(2);const b=Math.max(...F.map(f=>f[1])),ex=b>l,j=ex?1:2,m=Math.max(...F.map(f=>f[j]));
+$('#sembars').innerHTML='<h3 style="margin-top:0">Exploitation, how related to “bed”</h3><div id="q1"></div><h3>Exploration, how much new space</h3><div id="q2"></div>';bars('#q1',F.map(f=>[f[0],f[1],ex&&f[1]===m,f[1].toFixed(3)]),.6);bars('#q2',F.map(f=>[f[0],f[2],!ex&&f[2]===m,f[2].toFixed(3)]),.6);
+$('#lsay').innerHTML=ex?`Best semantic score 0.334 is above λ = ${l.toFixed(2)}. <b>Exploit: take the stairs.</b> This is what the robot did in the paper.`:`Best semantic score 0.334 is not above λ = ${l.toFixed(2)}. <b>Explore: go to frontier 3</b>, which reveals the most new space.`};$('#lam').oninput=go;go()}
+/* flow */
+S('#flow',1060,440,B(4,150,140,90,'Environment',['RGB, depth, pose'],{s:O,f:OP})+B(190,60,150,64,'Generator φ',['detect, group, name'])+B(190,250,150,64,'Mapping',['free, occupied,','unknown'],{z:14})+L([[144,175],[165,175],[165,92],[188,92]])+L([[144,215],[165,215],[165,282],[188,282]])+B(385,50,150,84,'Observed graph',['objects, regions,','floors'],{s:O,f:OP})+L([[340,92],[383,92]])+B(385,190,150,56,'Predictor ψ',['frozen VLM'],{s:I})+L([[460,134],[460,188]],{t:'as text',at:[468,166],a:'start'})+L([[340,270],[360,270],[360,218],[383,218]],{t:'unknown areas',at:[356,204],a:'end'})+B(580,170,150,96,'Completed graph',['observed plus','imagined'],{s:I,f:IP,d:1})+L([[535,218],[578,218]])+L([[535,92],[655,92],[655,168]])+B(580,20,150,50,'Goal verifier',['is it really q?'])+L([[700,170],[700,72]])+T(770,18,'target q',{w:700})+L([[770,24],[770,45],[732,45]])+B(790,170,160,96,'Gain estimator',['relevance, new space,','then switch'])+L([[730,218],[788,218]],{t:'not found',at:[759,160]})+L([[340,298],[870,298],[870,268]],{t:'frontiers, occupancy',at:[600,290]})+B(790,350,160,64,'3D planner',['FMM, 2.5D map'])+L([[950,218],[1000,218],[1000,382],[952,382]],{t:'frontier',at:[992,310],a:'end'})+L([[730,30],[1035,30],[1035,400],[952,400]],{t:'found: go to goal',at:[900,22]})+L([[790,382],[74,382],[74,242]],{t:'one discrete action, then observe again',at:[420,374]}));
+S('#stairs',500,190,`<path d="M20 160H140V138H180V116H220V94H260V72H300V50H400V8H440V160z" fill="${OP}" stroke="${O}" stroke-width="2"/>`+T(75,150,'floor')+T(350,42,'next floor')+T(212,182,'small steps: walkable',{w:600})+T(446,96,'wall:',{a:'start',w:600})+T(446,114,'blocked',{a:'start',w:600}));
+S('#run',1000,140,[['Step 0',['starts on floor 1']],['Step 61',['kitchen, dining and','living room mapped']],['Imagine',['“I imagine there is','a bedroom upstairs”'],1],['Score',['stairs 0.334, best','frontier here 0.240'],1],['Step 111',['climbing, using the','local stair map']],['Step 150',['bed found']]].map((b,i)=>B(4+i*168,25,150,86,b[0],b[1],b[2]?{s:I,f:IP,d:1}:{s:O,f:OP})+(i<5?L([[154+i*168,68],[170+i*168,68]]):'')).join(''));
+/* results */
+bars('#b1',[['SGImagineNav',65.4,1],['SGM (trained)',60.2],['MFNP',58.3],['InstructNav',58.0],['ProcTHOR (trained)',54.4],['SG-Nav',54.0],['ImagineNav (trained)',53.0],['VLFM',52.4]].map(r=>[r[0],r[1],r[2],r[1].toFixed(1)]),75);
+bars('#b2',[['ProcTHOR (trained)',31.8],['SGM (trained)',30.8],['VLFM',30.3],['SGImagineNav',30.0,1],['MFNP',26.7],['SG-Nav',24.9],['ImagineNav (trained)',23.8],['InstructNav',20.9]].map(r=>[r[0],r[1],r[2],r[1].toFixed(1)]),40);
+bars('#b3',[['Nearest frontier',55.75],['+ observed graph',57.25],['+ imagination',62.5,1],['+ exploration gain',65.25],['+ goal verifier',67],['Ground-truth graph',72.25]].map(r=>[r[0],r[1],r[2],r[1].toFixed(2)]),80);
+bars('#b4',[['Object only',57.75],['Object, floor',60.75],['Region, floor',65.25,1],['All three',61]].map(r=>[r[0],r[1],r[2],r[1].toFixed(2)]),80);
+bars('#b5',[['Object detection',.332],['Exploration gain',.225],['Mapping',.095],['Graph update',.089],['3D planner',.07],['Exploitation gain',.024]].map(r=>[r[0],r[1],0,r[1].toFixed(3)+' s']),.4);
+bars('#b6',[['Dataset annotation',32.1],['Stair climbing',28.6],['Mapping',10.7],['Exploration',10.7],['Other',10.7],['False detections',7.1]].map(r=>[r[0],r[1],0,r[1]+'%']),40);
+{const d=[[.1,61.25,25.32],[.2,63.5,28.75],[.3,65.25,31.41],[.4,62.5,30.34],[.5,62,29.92],[.6,61.5,29.62],[.8,61.25,29.16],[1,62,28.92]],x=v=>50+v*430,y=(v,a,b)=>a-(v-b)*16;
+S('#th',520,300,`<rect x="${x(.2)}" y="10" width="${x(.4)-x(.2)}" height="250" fill="${IP}"/>`+[[1,130,60,I,'Success rate'],[2,250,25,O,'SPL']].map(([k,a,b,c,t])=>`<polyline points="${d.map(r=>x(r[0])+','+y(r[k],a,b)).join(' ')}" fill="none" stroke="${c}" stroke-width="3"/>`+d.map(r=>`<circle cx="${x(r[0])}" cy="${y(r[k],a,b)}" r="4.5" fill="${c}"/>`+(r[0]===.3||r[0]===.1||r[0]===1?T(x(r[0])-(r[0]===.1?10:0),y(r[k],a,b)-(r[0]===.1?-4:10),r[k].toFixed(2),{w:600,z:14,a:r[0]===.1?'end':'middle'}):'')).join('')+T(x(.7),y(d[5][k],a,b)-14,t,{c,w:700,z:15})).join('')+ln(50,262,490,262)+[.1,.2,.3,.4,.5,.6,.8,1].map(v=>T(x(v),282,v,{z:13})).join('')+T(505,282,'λ',{z:14}))}
+
+}
+</script></body></html>

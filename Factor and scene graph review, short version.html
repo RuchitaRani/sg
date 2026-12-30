@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Factor and scene graph review, short version</title><meta name="claude:search" content="An illustrated study page explaining a review paper on robot world models built from factor graphs and scene graphs. This short version covers the idea, the factor graph, data flow, four architectures, training, usage and open gaps. Blue marks geometry, orange marks meaning.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--f:"IBM Plex Sans";--h:"IBM Plex Sans"}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#15181c,#eceef0);--mut:light-dark(#525a63,#a9b1ba);--line:light-dark(#d5d9de,#363c44);--pan:light-dark(#f4f5f6,#1c2025)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.58 var(--f),system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(34px,5vw,72px) max(5vw,16px,calc((100vw - 1200px)/2))}
+.tint{background:var(--pan)}
+.hero{background:var(--hero);color:var(--hi)}
+h1,h2,h3{font-family:var(--h),var(--f),sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:19ch}
+h2{font-size:clamp(27px,3.2vw,40px);max-width:32ch;margin-bottom:16px}
+h3{font-size:21px;margin:34px 0 10px}
+p{max-width:70ch;margin:0 0 14px}li{max-width:70ch;margin-bottom:6px}ul,ol{padding-left:1.3em;margin:0 0 14px}
+.lead{font-size:19px}
+.by{opacity:.85;font-size:15px}
+nav{position:static;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px,calc((100vw - 1200px)/2))}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:13px 10px}nav a:hover{text-decoration:underline}
+.two{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+.three{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.three>div,.cell{border-top:3px solid var(--ink);padding-top:12px}
+.three h3{margin-top:0}
+figure{margin:22px 0}figcaption{font-size:15px;color:var(--mut);max-width:80ch;margin-top:8px}
+svg{display:block;width:100%;height:auto}svg text{font-family:var(--f),sans-serif}
+.scroll{overflow-x:auto}.wide svg{min-width:660px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.45;margin:14px 0}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:600}.num td:not(:first-child),.num th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.eq{font:italic 20px/1.6 "STIX Two Text",Cambria,Georgia,serif;background:var(--pan);padding:12px 18px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.tint .eq,.tint pre{background:var(--bg)}
+.eq b,.eq i.r{font-style:normal}.eq small{font:14px var(--f),sans-serif;color:var(--mut);display:block;white-space:normal}
+i.m{font-family:"STIX Two Text",Cambria,Georgia,serif}
+.bgk{background:var(--pan);padding:14px 18px;margin:16px 0;font-size:16px}.tint .bgk{background:var(--bg)}.bgk p:last-child{margin:0}.bgk,.warn{max-width:80ch}
+.bgk::before,.warn::before{content:"Background, not from the paper";display:block;font-size:14px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.warn{border:2px solid var(--a);padding:14px 18px;margin:16px 0}.warn::before{content:"Be careful here";color:var(--ink)}.warn p:last-child{margin:0}
+.src{font-size:14px;color:var(--mut)}
+button{font:600 15px var(--f),sans-serif;min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:4px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+label{display:block;font-size:15px;font-weight:600;margin:10px 0}input[type=range]{display:block;width:100%;height:36px;accent-color:var(--a);font-size:16px}
+output{font-variant-numeric:tabular-nums}
+.big{display:flex;flex-wrap:wrap;gap:14px 44px;margin:18px 0}.big div{font-size:15px;max-width:25ch}.big b{display:block;font:700 40px/1.05 var(--h),sans-serif}
+pre{font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--pan);padding:16px;overflow-x:auto;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:4px 12px;align-items:center;font-size:15px;margin:7px 0}
+.bar div{display:flex;align-items:center;gap:8px}.bar i{display:block;height:20px;background:var(--mut);flex:none}.bar.hl i{background:var(--a)}.bar.hl{font-weight:700}
+.qa>div{padding:16px 0;border-bottom:1px solid var(--line)}.qa h3{margin:0 0 6px;font-size:18px;line-height:1.3;max-width:62ch}.qa p{margin:0 0 8px}
+.hide .qa p,.qa .hidden p{display:none}.qa .open p{display:block!important}.hide .qa h3{cursor:pointer}
+.sum h3{margin-top:26px}
+.read{min-height:5em}
+footer{font-size:15px;color:var(--mut)}
+@media(max-width:600px){body{font-size:16px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;font-weight:400;color:var(--mut);font-size:14px}.stack td:empty{display:none}.eq{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root{--hero:#0c3a63;--hi:#fff;--a:#ff8f2e;--fg:light-dark(#1769b5,#74b6f5);--sg:light-dark(#b85300,#ffa75c);--fgp:light-dark(#dcebfa,#12324f);--sgp:light-dark(#ffe6d1,#4a2a10)}
+.hero a{color:#fff}.hero .two{align-items:center}
+</style></head><body>
+
+<header class="band hero"><div class="two"><div>
+<h1>A robot’s world model is two graphs kept in sync</h1>
+<p class="lead" style="margin-top:18px">The factor graph works out where everything is and how sure we are. The scene graph records what exists and how it relates. In a world that changes, both must be maintained.</p>
+<p class="by">A Review Of Robotic World Models For Dynamic Environments Based On Factor And Scene Graphs. Giberna, Fernandez-Cortizas, Sanchez Lopez, Voos. University of Luxembourg, arXiv 2610.08800.</p></div>
+<svg id="hero" role="img" aria-label="A scene graph of a kitchen, table and mug sits above a factor graph of robot poses joined by factors"></svg></div></header>
+<nav aria-label="Sections"><a href="#idea">Idea</a><a href="#principles">First principles</a><a href="#fg">Factor graph</a><a href="#pipeline">Data flow</a><a href="#arch">Architectures</a><a href="#training">Training</a><a href="#use">Usage</a><a href="#gaps">Gaps</a></nav>
+
+<section class="band" id="idea"><h2>This is a review, so it maps a field and trains nothing</h2>
+<p class="lead">The authors propose no new system, network or benchmark score. They organise existing systems around three questions, and draw one general recipe from them.</p>
+<div class="three"><div><h3>What to represent</h3><p>Which factor graph, scene graph and hybrid models exist for environments that move and change. (Section 4)</p></div><div><h3>How to build and maintain</h3><p>Perception, data association, optimisation, and graph maintenance. (Section 5)</p></div><div><h3>How to use it</h3><p>Localisation, tracking, navigation, manipulation and memory. (Sections 6 and 7)</p></div></div>
+<h3>Input, inside, output</h3>
+<div class="scroll wide"><svg id="io" role="img" aria-label="Sensor data enters the world model, which holds a factor graph and scene graph, and answers to queries leave"></svg></div></section>
+
+<section class="band tint" id="principles"><h2>From first principles: a world model is a belief you can query</h2>
+<div class="two"><div>
+<p>A robot never sees the world directly. It gets noisy, partial measurements <i class="m">z</i>: a wheel moved about a metre, something mug-like is about half a metre ahead. It needs an internal state <i class="m">X</i> that explains them all.</p>
+<ol><li><b>State.</b> Choose what must be known: robot poses, landmarks, objects, people, rooms.</li><li><b>Belief.</b> Because sensors are noisy, keep a probability over states, not a single guess.</li><li><b>Structure.</b> Each measurement touches only a few variables, so the big probability splits into small pieces. That split is a graph.</li><li><b>Meaning.</b> A task speaks of “the mug on the table”, so geometry must be tied to named things and relations. That is a second graph.</li><li><b>Change.</b> The state now depends on time. The model must track motion, add and remove things, and forget.</li></ol></div>
+<div><div class="eq"><i>p</i>(<i>X</i> | <i>Z</i>) ∝ ∏<sub>j</sub> <i>ϕ</i><sub>j</sub>(<i>X</i><sub>j</sub>)<small>Everything the robot believes about the state, given all measurements, is a product of small local terms. Each term ϕ<sub>j</sub> only looks at the few variables X<sub>j</sub> it involves.</small></div>
+<p><b>“World model” here is not the same as in Dreamer or PlaNet.</b> Those learn a network that predicts the next state from an action. Here the term means a persistent, probabilistic, queryable map of what is there. Prediction exists in this survey, but as an add-on: motion priors, flow statistics and guesses about unseen objects.</p></div></div></section>
+
+<section class="band" id="fg"><h2>How the factor graph is formed</h2>
+<p class="lead">It is a bipartite graph. Circles are unknowns. Squares are factors, meaning evidence that ties unknowns together. Lines only ever join a circle to a square.</p>
+<div class="two"><figure><svg id="fig1" role="img" aria-label="Five variables and eight factors, following the paper's Figure 1"></svg><figcaption>The paper’s Figure 1 example, redrawn: x₁ to x₃ are robot poses, x₄ and x₅ are landmarks. ϕ₁, ϕ₇, ϕ₈ are priors, ϕ₂ and ϕ₃ odometry, and ϕ₄, ϕ₅, ϕ₆ landmark sightings.</figcaption></figure>
+<div><div class="eq"><i>J</i>(<i>X</i>) = ϕ₁(x₁) ϕ₂(x₁,x₂) ϕ₃(x₂,x₃)<br>ϕ₄(x₁,x₄) ϕ₅(x₂,x₄) ϕ₆(x₃,x₅) ϕ₇(x₄) ϕ₈(x₅)</div>
+<table class="stack"><thead><tr><th>Circle</th><th>What it stores</th></tr></thead><tbody><tr><td>X<sub>k</sub></td><td>Robot pose at time k</td></tr><tr><td>M<sub>j</sub></td><td>Static map point</td></tr><tr><td>L<sub>k,t</sub></td><td>Pose of a moving object or agent</td></tr><tr><td>H<sub>k,t</sub></td><td>Motion of that object between times</td></tr></tbody></table>
+<table class="stack"><thead><tr><th>Square</th><th>Evidence it encodes</th></tr></thead><tbody><tr><td>ϕ<sub>odom</sub></td><td>Motion between two robot poses</td></tr><tr><td>ϕ<sub>repr</sub></td><td>Where a 3D point should appear in the image</td></tr><tr><td>ϕ<sub>ICP</sub></td><td>Point-to-plane alignment of a scan</td></tr><tr><td>ϕ<sub>pose−plane</sub>, ϕ<sub>wall−room</sub></td><td>Structure of the building</td></tr><tr><td>ϕ<sub>mot</sub></td><td>How this kind of object usually moves</td></tr></tbody></table></div></div>
+
+<h3>From probability to least squares, in four moves</h3>
+<div class="two"><div>
+<div class="eq">1. ϕ<sub>j</sub> ∝ exp( −½ ‖ h<sub>j</sub>(X<sub>j</sub>) − z<sub>j</sub> ‖²<sub>Σ<sub>j</sub></sub> )<small>Assume zero-mean Gaussian noise. h predicts the measurement from the state, and z is what the sensor said.</small></div>
+<div class="eq">2. X* = argmax ∏ ϕ<sub>j</sub> = argmin ∑ ‖ h<sub>j</sub>(X<sub>j</sub>) − z<sub>j</sub> ‖²<sub>Σ<sub>j</sub></sub><small>The most likely state (MAP). Taking −log turns the product into a sum of squared errors.</small></div></div><div>
+<div class="eq">3. ( JᵀΩJ ) Δ = −JᵀΩ r ,   X ← X ⊞ Δ<small>Linearise, solve for a small correction, repeat. J is the Jacobian, r the residuals, Ω = Σ⁻¹ the information matrix, which sets each factor’s weight.</small></div>
+<div class="eq">4. Cov(X) ≈ ( JᵀΩJ )⁻¹<small>The same matrix H = JᵀΩJ tells you how uncertain the answer is. It is sparse: a block is non-zero only where two variables share a factor.</small></div></div></div>
+<p class="src">The paper states the Gaussian assumption, MAP inference, information weighting and the Hessian’s role in Sections 2.1.1 and 4.1.3. The intermediate algebra is the standard derivation.</p>
+
+</section>
+
+<section class="band tint" id="pipeline"><h2>How data flows, one frame at a time</h2>
+<p class="lead">Pick something that happens in the kitchen. The highlighted path shows which parts of the world model it touches.</p>
+<div class="btns" id="evb"></div>
+<div class="scroll wide"><svg id="pipe" role="img" aria-label="Per-frame pipeline from sensors to updated world model"></svg></div>
+<div class="three" id="evt" aria-live="polite"></div>
+<p class="src">Pipeline redrawn from the paper’s Figure 7. The kitchen events are my examples of each branch.</p>
+<h3>What goes in and out of each stage</h3>
+<table class="stack"><thead><tr><th>Stage</th><th>Input</th><th>What it computes</th><th>Output</th></tr></thead><tbody>
+<tr><td>Front end</td><td>LiDAR, camera, IMU</td><td>Points, lines, planes; detections, masks, states and relation guesses; short tracklets</td><td>Geometric and semantic primitives</td></tr>
+<tr><td>Data association</td><td>Primitives and current graph</td><td>Same entity, new entity, or clutter. Nearest neighbour or Hungarian matching; JPDA averages over matches; MHT keeps several histories; CLIP-like embeddings compare looks</td><td>Matched, new or rejected observations</td></tr>
+<tr><td>Factor graph back end</td><td>Matched observations as factors</td><td>Incremental smoothing (iSAM2, g2o), robust and motion factors, loop closure</td><td>Poses, object trajectories, covariances</td></tr>
+<tr><td>Scene graph update</td><td>Optimised poses, labels</td><td>Create or edit nodes and attributes, revise edges, recheck relations</td><td>Current scene graph</td></tr>
+<tr><td>Maintenance</td><td>Both graphs, new evidence</td><td>Birth, persistence, dormancy, death, local repair</td><td>Updated world model</td></tr></tbody></table></section>
+
+<section class="band" id="arch"><h2>Four ways to wire the two graphs together</h2>
+<div class="scroll wide"><svg id="four" role="img" aria-label="Four architectures: factor graph only, scene graph only, loosely coupled hybrid, tightly coupled hybrid"></svg></div>
+<table class="stack"><thead><tr><th>Pattern</th><th>Systems</th><th>Strength</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Factor graph only</td><td>DynaSLAM II, DynoSAM, AirDOS, BodySLAM, BodySLAM++</td><td>Robot and moving objects are estimated together, with covariances</td><td>No semantic layer; mostly blind to moved furniture and lifelong change</td></tr>
+<tr><td>Loose hybrid (layered stack)</td><td>Kimera, Hydra</td><td>Modular: change the scene graph without touching SLAM</td><td>One-way flow. Meaning rarely helps localisation, and uncertainty stops at the border</td></tr>
+<tr><td>Tight hybrid (one joint graph)</td><td>S-Graphs, DynEMo-SLAM</td><td>Two-way flow. Walls and rooms are variables, so they reduce drift</td><td>Heavier optimisation; not shown at large, busy outdoor scale</td></tr>
+<tr><td>Scene graph only</td><td>DovSG, Lost & Found, Belief Scene Graphs, Aion, Functional Scene Graphs</td><td>Object permanence, language, interaction-aware updates</td><td>Confidence is often heuristic or learned, without trajectory covariances</td></tr></tbody></table>
+<p>Section 2.1.3 also names a <b>loosely coupled parallel</b> variant: two separate optimisation problems that share only node positions. It avoids joint optimisation but gives weaker consistency.</p>
+<h3>The uncertainty boundary</h3>
+<div class="two"><figure><svg id="unc" role="img" aria-label="Pose covariances stop at the border between factor graph and scene graph"></svg></figure><div><p>In the layered stack, a chair seen from a well-measured pose and a person seen from a badly measured pose arrive in the scene graph looking equally certain. The planner cannot tell them apart.</p><p>A joint graph partly fixes this, because semantic entities are variables with their own entries in the Hessian. Even then, no general method says how certain the edge “mug on table” is, given the covariance of both poses. The authors call this one of the key research gaps.</p></div></div></section>
+
+<section class="band tint" id="training"><h2>How is the world model trained? Mostly, it is not</h2>
+<p class="lead">The world model is estimated online, by optimisation, for one specific place. Training happens earlier and elsewhere, in the perception networks that feed it.</p>
+<div class="scroll wide"><svg id="tr" role="img" aria-label="Offline training of perception networks versus online estimation of the graph"></svg></div>
+<div class="two"><div><h3>Learning a network</h3><p>Find weights θ that work across many scenes, by gradient descent on a dataset. Done once, offline, then frozen.</p><div class="eq">θ* = argmin<sub>θ</sub> ∑<sub>dataset</sub> loss( f<sub>θ</sub>(input), label )</div></div><div><h3>Estimating a world model</h3><p>Find the state X of this scene that best explains this robot’s measurements. Redone at every frame. No labels, no epochs.</p><div class="eq">X* = argmin<sub>X</sub> ∑<sub>factors</sub> ‖ h<sub>j</sub>(X<sub>j</sub>) − z<sub>j</sub> ‖²<sub>Σ<sub>j</sub></sub></div></div></div>
+<p>The maths looks alike, since both minimise a sum of errors, but the unknown is different: weights in one, the state of the world in the other.</p>
+<table class="stack"><thead><tr><th>Learned part</th><th>What it supplies</th><th>Example in the review</th></tr></thead><tbody>
+<tr><td>Detectors and segmenters</td><td>Object nodes and masks</td><td>Used across hybrid systems</td></tr><tr><td>Vision-language embeddings</td><td>Open-vocabulary labels and re-identification</td><td>DovSG, ConceptGraphs</td></tr><tr><td>Body regressors</td><td>Initial human shape and pose</td><td>VIBE, FrankMocap for SMPL</td></tr><tr><td>Graph networks</td><td>Probable unseen objects (“blind nodes”)</td><td>Belief Scene Graphs, a GCN trained on co-occurrence</td></tr><tr><td>Learned covariances</td><td>How much to trust a semantic factor</td><td>Millan-Romera et al.</td></tr><tr><td>Flow statistics</td><td>Where people walk, and when</td><td>Aion, Maps of Dynamics stored on navigation nodes</td></tr></tbody></table></section>
+
+<section class="band" id="use"><h2>What the world model is for</h2>
+<p class="lead">Three kinds of question, each answered by a different layer.</p>
+<div class="three"><div><h3>Geometric: is this space free?</h3><p>Uses the mesh, occupancy and poses. Collision checks, A*, Dijkstra. Breaks when the map is incomplete.</p></div><div><h3>Symbolic: where is the mug?</h3><p>Uses graph traversal, a language model or CLIP retrieval over rooms, objects and relations. Breaks when language is grounded to the wrong node.</p></div><div><h3>Expectation: what is probably there?</h3><p>Uses blind nodes and co-occurrence priors. Breaks when the prior is biased.</p></div></div>
+<p>All three query a snapshot. None asks “will this still be true when I arrive?” (Table 4).</p>
+<h3>One command through the whole model</h3><div class="scroll wide"><svg id="cmd" role="img" aria-label="Command get the mug from the kitchen passing through scene graph, factor graph and planner"></svg></div>
+<table class="stack"><thead><tr><th>Function</th><th>What the world model adds</th><th>Systems</th></tr></thead><tbody><tr><td>Robust SLAM</td><td>Moving things become evidence, not noise</td><td>DynaSLAM II, DynoSAM, AirDOS, Khronos</td></tr><tr><td>Tracking and interaction</td><td>Smooth joint tracks, body pose, who moved what</td><td>BodySLAM++, Lost & Found</td></tr><tr><td>Navigation and planning</td><td>Room first, metres later; task-specific subgraphs</td><td>SayPlan, Clio</td></tr><tr><td>Memory and retrieval</td><td>Find an object after a person has moved it</td><td>DovSG, Belief Scene Graphs</td></tr></tbody></table></section>
+
+<section class="band tint" id="gaps"><h2>What the field still cannot do</h2>
+<div class="two"><ul><li><b>No full coverage.</b> No surveyed system handles moving agents, moved objects and structural change in one probabilistic framework.</li><li><b>Uncertainty is lost twice.</b> Learned perception breaks the zero-mean, independent noise assumption going in, and covariances stop at the scene graph coming out.</li><li><b>Rigid bodies only.</b> Cloth, liquids and soft objects are almost absent.</li><li><b>Scale from one camera.</b> For an independently moving object seen by a single camera, size, motion and ego-motion are entangled.</li><li><b>Lifelong forgetting is heuristic.</b> Policies rarely ask whether a node will be useful later.</li></ul>
+<ul><li><b>Open-vocabulary matching is fragile</b> in crowds, with no bound on false matches.</li><li><b>Multi-robot is rare.</b> Only Kimera and CURB-SG target it in the comparison.</li><li><b>Planners ignore confidence.</b> They treat uncertain poses as exact.</li><li><b>Open loop.</b> A failed grasp does not trigger re-mapping of the area that misled it.</li><li><b>Plans go stale.</b> No system checks that a language-grounded plan is still valid as the graph changes.</li><li><b>No benchmark</b> links world model accuracy to task success. Gaussian splatting is not yet integrated either.</li></ul></div></section>
+
+<footer class="band">Prepared from the full 34-page paper. Section, table and figure numbers refer to it.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+for(const c of $$('.stack tbody td')){const h=c.closest('table').tHead?.rows[0].cells[c.cellIndex];c.dataset.l=h?h.textContent:''}
+/* drawing helpers: every diagram on this page is built from these */
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.z||14}" font-weight="${o.w||400}" text-anchor="${o.a||'middle'}" fill="${o.c||'currentColor'}"${o.i?' font-style="italic"':''}${o.o?` opacity="${o.o}"`:''}>${s}</text>`;
+const B=(x,y,w,h,t,sub=[],o={})=>{const n=sub.length,y0=y+h/2-(n*17)/2+5;return `<g opacity="${o.op??1}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r??4}" fill="${o.f||'var(--bg)'}" stroke="${o.s||'currentColor'}" stroke-width="${o.sw||1.5}"${o.d?' stroke-dasharray="6 5"':''}/>${T(x+w/2,y0,t,{w:700,z:o.z||15,c:o.c})}${sub.map((l,i)=>T(x+w/2,y0+18+i*17,l,{z:13,c:o.c})).join('')}</g>`};
+const L=(p,o={})=>{const m=o.at||[(p[0][0]+p.at(-1)[0])/2,(p[0][1]+p.at(-1)[1])/2-7],[x2,y2]=p.at(-1),[x1,y1]=p.at(-2),d=Math.hypot(x2-x1,y2-y1)||1,u=(x2-x1)/d,v=(y2-y1)/d,k=8+(o.sw||1.6),c=o.s||'currentColor',q=[...p.slice(0,-1),o.n?[x2,y2]:[x2-u*k*.8,y2-v*k*.8]].map(a=>a.join()).join(' ');return `<g opacity="${o.op??1}"><polyline points="${q}" fill="none" stroke="${c}" stroke-width="${o.sw||1.6}"${o.d?' stroke-dasharray="6 5"':''}/>${o.n?'':`<polygon points="${x2},${y2} ${x2-u*k-v*k*.48},${y2-v*k+u*k*.48} ${x2-u*k+v*k*.48},${y2-v*k-u*k*.48}" fill="${c}"/>`}</g>${o.t?T(m[0],m[1],o.t,{z:13,a:o.a,c:o.c}):''}`};
+const S=(el,w,h,s)=>{const e=$(el);e.setAttribute('viewBox',`0 0 ${w} ${h}`);e.innerHTML=s};
+const pick=(box,names,fn,start=0)=>{const b=$(box);b.innerHTML=names.map((n,i)=>`<button type="button" id="${box.slice(1)}-${i}">${n}</button>`).join('');const go=i=>{[...b.children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));fn(i)};[...b.children].forEach((c,i)=>c.onclick=()=>go(i));go(start)};
+const bars=(el,rows,max,u='')=>$(el).innerHTML=rows.map(r=>`<div class="bar${r[2]?' hl':''}"><span>${r[0]}</span><div><i style="width:${r[1]/max*74}%"></i>${r[3]||r[1]+u}</div></div>`).join('');
+$('#quiz')?.addEventListener('click',e=>{const s=$('#qa'),h=s.classList.toggle('hide');e.target.setAttribute('aria-pressed',h);e.target.textContent=h?'Show all answers':'Hide answers to practise';$$('.qa .open').forEach(x=>x.classList.remove('open'))});
+$$('.qa h3').forEach(h=>h.onclick=()=>h.parentNode.classList.toggle('open'));
+
+const F='var(--fg)',G='var(--sg)',FP='var(--fgp)',GP='var(--sgp)';
+const V=(x,y,t,o={})=>`<circle cx="${x}" cy="${y}" r="${o.r||24}" fill="${o.f||FP}" stroke="${o.s||F}" stroke-width="2" opacity="${o.op??1}"/>${T(x,y+5,t,{w:600,z:o.z||15,c:o.c})}`;
+const Q=(x,y,t,dx=0,dy=-16)=>`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="currentColor"/>${t?T(x+dx,y+dy,t,{z:13}):''}`;
+const ln=(a,b,c,d,s='currentColor',k='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="1.8" ${k}/>`;
+/* hero */
+{const w='#fff',b='#8fc6ff',o='#ffb36b',n=(x,y,t,c)=>`<circle cx="${x}" cy="${y}" r="30" fill="#0c3a63" stroke="${c}" stroke-width="3"/>${T(x,y+5,t,{c:w,w:600,z:14})}`;
+S('#hero',560,440,`<path d="M70 200L170 30H530L430 200z" fill="#ff8f2e" opacity=".2"/><path d="M70 420L170 250H530L430 420z" fill="#4aa3ff" opacity=".22"/>`+
+ln(420,360,370,170,w,'stroke-dasharray="3 6"')+T(412,232,'same mug',{c:w,a:'start',z:14})+
+ln(260,170,310,70,o)+ln(360,170,310,70,o)+ln(260,170,360,170,o)+ln(190,360,300,310,b)+ln(300,310,410,360,b)+ln(190,360,410,360,b)+
+n(310,66,'kitchen',o)+n(240,166,'table',o)+n(370,166,'mug',o)+n(190,360,'x₁',b)+n(300,306,'x₂',b)+n(420,360,'mug',b)+
+[[245,335],[355,335],[305,360]].map(p=>`<rect x="${p[0]-7}" y="${p[1]-7}" width="14" height="14" fill="#fff"/>`).join('')+T(305,184,'on',{c:w,z:14})+T(4,50,'What exists,',{c:o,a:'start',w:700,z:16})+T(4,71,'how it relates',{c:o,a:'start',w:700,z:16})+T(4,270,'Where it is,',{c:b,a:'start',w:700,z:16})+T(4,291,'how sure',{c:b,a:'start',w:700,z:16}))}
+/* io */
+S('#io',1000,230,B(10,60,190,110,'Input',['LiDAR, camera, IMU','noisy, partial, over time'])+B(300,20,400,190,'',[],{f:'var(--pan)'})+B(320,60,170,110,'Factor graph',['poses, motion','covariances'],{f:FP,s:F})+B(510,60,170,110,'Scene graph',['objects, rooms','relations, states'],{f:GP,s:G})+B(800,60,190,110,'Output',['maps, tracks, answers','paths, predictions'])+L([[200,115],[298,115]],{t:'perceive'})+L([[702,115],[798,115]],{t:'query'})+T(500,45,'World model, updated every frame',{w:700})+L([[490,130],[508,130]])+L([[895,172],[895,222],[105,222],[105,172]],{t:'act, then sense again',at:[800,215]}));
+/* fig1 */
+{const p={a:[70,220],b:[230,220],c:[390,220],d:[150,70],e:[390,70]},e=(q,r)=>ln(...p[q],...p[r],F);
+S('#fig1',470,290,e('a','b')+e('b','c')+e('a','d')+e('b','d')+e('c','e')+ln(70,220,20,220,F)+ln(150,70,80,70,F)+ln(390,70,320,70,F)+V(...p.a,'x₁')+V(...p.b,'x₂')+V(...p.c,'x₃')+V(...p.d,'x₄')+V(...p.e,'x₅')+Q(20,220,'ϕ₁')+Q(150,220,'ϕ₂')+Q(310,220,'ϕ₃')+Q(110,145,'ϕ₄',-18,4)+Q(190,145,'ϕ₅',18,4)+Q(390,145,'ϕ₆',18,4)+Q(80,70,'ϕ₇')+Q(320,70,'ϕ₈')+T(230,275,'robot poses along the path',{z:14})+T(270,28,'landmarks',{z:14}))}
+/* pipeline */
+{const N={sen:[430,10,160,40,'Sensors',[]],fe:[380,80,260,52,'Feature extraction',['geometry, detections, tracklets']],as:[400,165,220,56,'Same, new or clutter?',['data association']],ini:[40,165,210,56,'Initialise node',['birth threshold check']],upd:[770,165,210,56,'Update track',['motion model, reprojection']],dis:[400,255,220,44,'Discard or downweight',[]],fgr:[360,335,300,64,'Factor graph optimisation',['smoothing, robust factors, loop closure'],F,FP],sgr:[360,435,300,64,'Scene graph update',['nodes, attributes, edges, relations'],G,GP],mt:[400,535,220,50,'Maintenance needed?',[]],pr:[40,532,210,56,'Prune node',['ray trace, decay policy']],dor:[770,532,210,56,'Mark dormant',['existence decays']],out:[360,625,300,54,'Updated world model',['ready for query and action']]};
+const E={a:[[510,50],[510,78]],b:[[510,132],[510,163]],new:[[400,193],[252,193]],ex:[[620,193],[768,193]],cl:[[510,221],[510,253]],st:[[640,106],[700,106],[700,350],[662,350]],i2:[[145,221],[145,367],[358,367]],u2:[[875,221],[875,380],[662,380]],d2:[[510,299],[510,333]],g:[[510,399],[510,433]],h:[[510,499],[510,533]],p:[[400,560],[252,560]],o:[[620,560],[768,560]],k:[[510,585],[510,623]],p2:[[145,588],[145,652],[358,652]],o2:[[875,588],[875,652],[662,652]],fb:[[360,467],[300,467],[300,385],[358,385]]};
+const lab={new:['new',325,186],ex:['exists',658,186],cl:['clutter',516,242,'start'],st:['static structure',708,285,'start'],p:['removed',325,553],o:['hidden',695,553],k:['stable',518,608,'start'],fb:['priors, if tight',292,430,'end']};
+const base=['sen','fe','fgr','sgr','mt','out','a','g','h'];
+const ev=[['Same mug again',['as','upd','b','ex','u2','k'],'The sighting becomes one more factor on the existing mug variable. Covariance shrinks.','No structural change. Position and last-seen time refresh.','The mug is where we thought, with more confidence.'],
+['New chair',['as','ini','b','new','i2','k'],'A new object variable is added once enough sightings agree.','New node “chair”, with edges to the nearest place and the kitchen.','One more object to plan around.'],
+['Reflection in glass',['as','dis','b','cl','d2','k'],'Factor is rejected or its weight falls near zero.','No node is created.','The model is unchanged, which is the point.'],
+['Person walks past',['as','upd','b','ex','u2','k'],'A new pose L at this time, linked by a motion factor H to the last one, and to the camera.','The agent node moves. “Next to” edges are rechecked.','A trajectory that can be extrapolated.'],
+['Mug behind a box',['mt','dor','st','o','o2'],'No mug factor this frame, since the ray stopped early.','Node kept and marked dormant. The edge “on table” stays.','The robot still remembers the mug.'],
+['Mug taken away',['mt','pr','st','p','p2'],'The ray passed through the old position. The mug variable stops receiving factors.','Node pruned, and “mug on table” removed with it.','Queries for the mug no longer point to the table.'],
+['Mug put in drawer',['as','upd','b','ex','u2','k'],'The mug’s pose now follows the drawer.','“Mug on table” becomes “drawer contains mug”.','The robot can fetch it without seeing it.'],
+['Door closes',['as','upd','b','ex','u2','k'],'The door’s joint angle or state updates. Walls stay fixed.','Attribute open becomes closed. The kitchen to hallway path is removed.','The planner must replan the route.']];
+pick('#evb',ev.map(e=>e[0]),i=>{const on=new Set([...base,...ev[i][1]]);S('#pipe',1020,690,Object.entries(E).map(([k,p])=>L(p,{op:on.has(k)?1:.25,sw:on.has(k)?3.2:1.4,d:k==='fb'})).join('')+Object.values(lab).map(l=>T(l[1],l[2],l[0],{a:l[3],z:13.5})).join('')+Object.entries(N).map(([k,n])=>B(...n.slice(0,6),{s:n[6],f:n[7]||(on.has(k)?'var(--pan)':0),op:on.has(k)?1:.4,sw:on.has(k)?2.6:1.2})).join(''));$('#evt').innerHTML=['Factor graph','Scene graph','Result'].map((h,j)=>`<div><h3>${h}</h3><p>${ev[i][j+2]}</p></div>`).join('')})}
+/* four */
+{const c=(x,t,m)=>T(x+115,24,t,{w:700,z:16})+B(x+55,44,120,34,'Sensors')+m(x);
+S('#four',1020,360,c(0,'Factor graph only',x=>L([[x+115,78],[x+115,118]])+B(x+10,120,210,64,'Factor graph',['poses, moving entities'],{s:F,f:FP})+L([[x+115,184],[x+115,298]])+B(x+20,300,190,46,'4D geometric map')+T(x+126,245,'no semantic layer',{a:'start',z:13}))+
+c(262,'Loose hybrid',x=>L([[x+115,78],[x+115,118]])+B(x+10,120,210,64,'Factor graph',['covariance known'],{s:F,f:FP})+L([[x+115,184],[x+115,218]],{t:'one way',at:[x+124,206],a:'start'})+B(x+10,220,210,52,'Scene graph',['covariance lost'],{s:G,f:GP})+L([[x+115,272],[x+115,298]])+B(x+20,300,190,46,'4D semantic map'))+
+c(524,'Tight hybrid',x=>L([[x+115,78],[x+115,118]])+B(x+10,120,210,152,'',[],{s:F,f:FP})+T(x+115,146,'One joint graph',{w:700,z:15})+B(x+24,160,182,40,'poses and motion',[],{s:F,z:14})+B(x+24,222,182,40,'walls, rooms, objects',[],{s:G,f:GP,z:14})+L([[x+90,202],[x+90,220]])+L([[x+140,220],[x+140,202]])+L([[x+115,272],[x+115,298]])+B(x+20,300,190,46,'4D metric-semantic map',[],{z:14}))+
+c(786,'Scene graph only',x=>L([[x+115,78],[x+115,218]])+T(x+126,150,'no factor graph',{a:'start',z:13})+B(x+10,220,210,52,'Scene graph',['heuristic or learned trust'],{s:G,f:GP})+L([[x+115,272],[x+115,298]])+B(x+20,300,190,46,'4D semantic map')))}
+S('#unc',520,300,`<rect x="8" y="30" width="225" height="260" fill="${FP}"/><rect x="290" y="30" width="222" height="260" fill="${GP}"/>`+T(120,20,'Factor graph',{w:700})+T(400,20,'Scene graph',{w:700})+ln(261,20,261,295,'currentColor','stroke-dasharray="5 5"')+`<ellipse cx="120" cy="90" rx="34" ry="30" fill="none" stroke="${F}" stroke-dasharray="4 4" stroke-width="2"/><ellipse cx="120" cy="215" rx="92" ry="48" fill="none" stroke="${F}" stroke-dasharray="4 4" stroke-width="2"/>`+ln(120,90,120,215,F)+V(120,90,'x₁')+V(120,215,'x₂')+Q(120,143,'')+T(120,52,'small error',{z:13})+T(120,282,'large error',{z:13})+ln(400,90,400,215,G)+V(400,90,'chair',{f:'var(--bg)',s:G,r:30})+V(400,215,'person',{f:'var(--bg)',s:G,r:30})+T(400,52,'looks certain',{z:13})+T(400,268,'looks just as certain',{z:13})+L([[215,90],[366,90]])+L([[215,215],[366,215]]));
+S('#tr',1000,240,T(20,22,'Offline, once',{a:'start',w:700,z:16})+T(520,22,'Online, every frame, in this building',{a:'start',w:700,z:16})+ln(490,10,490,230,'currentColor','stroke-dasharray="5 5"')+B(20,70,190,90,'Labelled datasets',['images, scans, text'])+L([[210,115],[258,115]])+B(260,70,190,90,'Perception networks',['weights learned, then frozen'],{f:'var(--bg)'})+L([[450,115],[518,115]])+B(520,70,140,90,'Observations',['z, relations'])+L([[660,115],[698,115]])+B(700,45,130,62,'Factor graph',['optimise X'],{s:F,f:FP})+B(700,127,130,62,'Scene graph',['edit O and E'],{s:G,f:GP})+L([[765,107],[765,125]])+L([[830,115],[868,115]])+B(870,70,120,90,'World model',['of this place'])+L([[930,162],[930,220],[590,220],[590,162]],{t:'last frame’s graph is the prior for the next',at:[765,212]}));
+S('#cmd',1000,130,[['Command',['“get the mug”','from the kitchen']],['Scene graph',['kitchen → table → mug'],G,GP],['Factor graph',['mug at (2.6, 0.4, 0.8)','± a few cm'],F,FP],['Planner',['rooms first,','then a metric path']],['Action',['drive, grasp']],['Update',['remove “on table”','add “held by robot”'],G,GP]].map((b,i)=>B(4+i*168,25,150,80,b[0],b[1],{s:b[2],f:b[3]})+(i<5?L([[154+i*168,65],[170+i*168,65]]):'')).join(''));
+
+}
+</script></body></html>
